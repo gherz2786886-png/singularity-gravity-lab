@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080a0b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080a0b'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23d4f97a'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='10' fill='none' stroke='%23d4f97a' stroke-width='2' transform='rotate(-35 32 32)'/%3E%3C/svg%3E">
+  <title>奇点 · 引力实验室</title>
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #080a0b;
+      --panel: rgba(16, 19, 20, .88);
+      --line: rgba(238, 242, 230, .11);
+      --line-strong: rgba(238, 242, 230, .2);
+      --text: #edf0e7;
+      --muted: #858b85;
+      --dim: #555c57;
+      --accent: #d4f97a;
+      --accent-dark: #11180a;
+      --orange: #ffad76;
+      --mono: "Space Grotesk", "SFMono-Regular", Consolas, monospace;
+      --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); }
+    body { font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .app { position: relative; width: 100%; height: 100dvh; min-height: 560px; isolation: isolate; background: #080a0b; }
+    .topbar {
+      position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 68px;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 26px;
+      border-bottom: 1px solid var(--line); background: rgba(8, 10, 11, .74); backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { position: relative; width: 30px; height: 30px; border: 1px solid var(--line-strong); border-radius: 50%; }
+    .brand-mark::before { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); left: 10px; top: 10px; box-shadow: 0 0 14px rgba(212, 249, 122, .55); }
+    .brand-mark::after { content: ""; position: absolute; inset: 4px -4px; border: 1px solid rgba(212, 249, 122, .4); border-radius: 50%; transform: rotate(-38deg) scaleY(.38); }
+    .brand-copy { display: flex; align-items: baseline; gap: 10px; }
+    .brand-name { font: 600 15px/1 var(--mono); letter-spacing: .14em; }
+    .brand-cn { color: var(--muted); font-size: 11px; letter-spacing: .18em; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .system-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 500 10px/1 var(--mono); letter-spacing: .12em; margin-right: 8px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 9px rgba(212,249,122,.6); animation: breathe 2.2s ease-in-out infinite; }
+    @keyframes breathe { 50% { opacity: .35; } }
+    .icon-button { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; border-radius: 50%; cursor: pointer; transition: .2s ease; }
+    .icon-button:hover { border-color: var(--line-strong); background: rgba(255,255,255,.05); }
+    .icon-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+    .mobile-panel-button { display: none; width: auto; border-radius: 20px; padding: 0 13px; gap: 7px; font-size: 11px; }
+
+    .stage { position: absolute; z-index: 1; inset: 68px 318px 0 0; overflow: hidden; }
+    #universe { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+    #universe.launching { cursor: grabbing; }
+    .scene-heading { position: absolute; z-index: 3; left: 30px; top: 28px; max-width: 330px; pointer-events: none; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--accent); font: 500 10px/1.4 var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
+    .scene-heading h1 { margin: 15px 0 13px; font-size: clamp(31px, 3.2vw, 50px); line-height: 1.18; letter-spacing: -.055em; font-weight: 500; }
+    .scene-heading h1 em { font-style: normal; color: var(--muted); font-weight: 300; }
+    .scene-heading p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; font-weight: 300; letter-spacing: .02em; }
+    .camera-readout { position: absolute; right: 22px; top: 24px; z-index: 3; color: var(--dim); text-align: right; font: 500 9px/1.8 var(--mono); letter-spacing: .11em; pointer-events: none; }
+    .scene-footer { position: absolute; z-index: 3; left: 30px; bottom: 27px; pointer-events: none; }
+    .scene-footer .coordinate { color: var(--dim); font: 500 9px/1.8 var(--mono); letter-spacing: .12em; }
+    .scene-footer .time { margin-top: 5px; color: var(--muted); font: 500 12px/1 var(--mono); letter-spacing: .08em; }
+    .gesture-hint { position: absolute; z-index: 4; left: 50%; bottom: 88px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; white-space: nowrap; color: rgba(237,240,231,.62); font-size: 10px; letter-spacing: .06em; pointer-events: none; transition: opacity .5s; }
+    .gesture-hint svg { width: 15px; height: 15px; stroke: var(--accent); fill: none; stroke-width: 1.4; }
+    .dock { position: absolute; z-index: 6; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 5px; border: 1px solid var(--line-strong); border-radius: 30px; background: rgba(15,18,18,.8); backdrop-filter: blur(18px); box-shadow: 0 12px 35px rgba(0,0,0,.28); }
+    .dock-button { height: 38px; min-width: 40px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 20px; background: transparent; color: var(--muted); cursor: pointer; transition: .2s ease; }
+    .dock-button:hover { color: var(--text); background: rgba(255,255,255,.06); }
+    .dock-button.primary { background: var(--accent); color: var(--accent-dark); padding: 0 16px; }
+    .dock-button.primary:hover { background: #e1ff98; }
+    .dock-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .dock-button span { font-size: 11px; }
+    .dock-divider { width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
+
+    .console { position: absolute; z-index: 10; top: 68px; right: 0; bottom: 0; width: 318px; padding: 24px 22px 20px; border-left: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(24px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+    .console-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+    .console-kicker { color: var(--dim); font: 500 9px/1 var(--mono); letter-spacing: .17em; margin-bottom: 7px; }
+    .console-title { font-size: 15px; font-weight: 500; letter-spacing: .04em; }
+    .console-index { color: var(--dim); font: 500 11px/1 var(--mono); }
+    .section-label { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 11px; color: var(--muted); font-size: 10px; letter-spacing: .1em; }
+    .section-label .en { color: var(--dim); font: 500 8px/1 var(--mono); letter-spacing: .13em; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .preset { position: relative; min-height: 70px; padding: 11px; text-align: left; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.018); cursor: pointer; overflow: hidden; transition: .22s ease; }
+    .preset:hover { border-color: var(--line-strong); background: rgba(255,255,255,.04); }
+    .preset.active { border-color: rgba(212,249,122,.55); background: rgba(212,249,122,.055); }
+    .preset.active::after { content: ""; position: absolute; width: 5px; height: 5px; right: 9px; top: 9px; border-radius: 50%; background: var(--accent); }
+    .preset-number { display: block; color: var(--dim); font: 500 8px/1 var(--mono); letter-spacing: .12em; margin-bottom: 12px; }
+    .preset-name { display: block; font-size: 11px; letter-spacing: .04em; }
+    .preset.active .preset-name { color: var(--accent); }
+    .control-block { margin-top: 15px; }
+    .control-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 11px; color: var(--muted); }
+    .control-value { color: var(--text); font: 500 11px/1 var(--mono); }
+    input[type="range"] { width: 100%; height: 3px; display: block; appearance: none; border-radius: 3px; background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 30%), rgba(255,255,255,.12) var(--fill, 30%), rgba(255,255,255,.12) 100%); cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--text); border: 3px solid #1a1e1b; box-shadow: 0 0 0 1px rgba(255,255,255,.2); }
+    input[type="range"]::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: var(--text); border: 2px solid #1a1e1b; }
+    .range-scale { display: flex; justify-content: space-between; margin-top: 8px; color: var(--dim); font: 400 8px/1 var(--mono); }
+    .speed-control { display: grid; grid-template-columns: repeat(4, 1fr); padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 7px; }
+    .speed-button { border: 0; border-radius: 4px; background: transparent; color: var(--dim); height: 28px; font: 500 10px/1 var(--mono); cursor: pointer; }
+    .speed-button:hover { color: var(--text); }
+    .speed-button.active { color: var(--accent-dark); background: var(--accent); }
+    .switch-list { display: grid; gap: 12px; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .switch { position: relative; width: 30px; height: 17px; padding: 0; border: 1px solid var(--line-strong); border-radius: 12px; background: rgba(255,255,255,.04); cursor: pointer; transition: .2s; }
+    .switch::after { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; top: 3px; left: 3px; background: var(--dim); transition: .2s; }
+    .switch[aria-checked="true"] { background: rgba(212,249,122,.13); border-color: rgba(212,249,122,.4); }
+    .switch[aria-checked="true"]::after { left: 16px; background: var(--accent); }
+    .telemetry { padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.13); }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric { min-width: 0; }
+    .metric-label { display: block; color: var(--dim); font-size: 8px; letter-spacing: .08em; margin-bottom: 7px; }
+    .metric-value { display: block; color: var(--text); font: 500 13px/1 var(--mono); white-space: nowrap; }
+    .metric-value.accent { color: var(--accent); }
+    .chart-head { display: flex; justify-content: space-between; margin-top: 16px; color: var(--dim); font: 500 8px/1 var(--mono); letter-spacing: .1em; }
+    #energyChart { display: block; width: 100%; height: 46px; margin-top: 7px; }
+    .object-card { display: flex; align-items: center; gap: 11px; min-height: 54px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.025); border: 1px solid var(--line); }
+    .object-swatch { flex: 0 0 auto; width: 25px; height: 25px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--object-color, #59605a) 25%, transparent 70%); opacity: .85; }
+    .object-copy { min-width: 0; flex: 1; }
+    .object-name { display: block; font: 500 10px/1.4 var(--mono); letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .object-data { display: block; color: var(--dim); font: 400 8px/1.5 var(--mono); letter-spacing: .05em; margin-top: 3px; }
+    .console-note { margin: 16px 0 0; color: var(--dim); font-size: 9px; line-height: 1.7; }
+    .toast { position: absolute; z-index: 50; top: 84px; left: calc((100% - 318px) / 2); transform: translate(-50%, -10px); padding: 10px 15px; border: 1px solid var(--line-strong); border-radius: 24px; background: rgba(20,24,21,.92); backdrop-filter: blur(12px); color: var(--text); font-size: 11px; letter-spacing: .03em; opacity: 0; pointer-events: none; transition: .28s ease; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    dialog { width: min(520px, calc(100vw - 32px)); padding: 0; color: var(--text); border: 1px solid var(--line-strong); border-radius: 16px; background: #111514; box-shadow: 0 30px 100px rgba(0,0,0,.6); }
+    dialog::backdrop { background: rgba(2,4,4,.72); backdrop-filter: blur(8px); }
+    .modal-inner { padding: 30px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .modal-kicker { color: var(--accent); font: 500 9px/1 var(--mono); letter-spacing: .16em; }
+    .modal-inner h2 { margin: 12px 0 18px; font-size: 27px; font-weight: 500; letter-spacing: -.04em; }
+    .modal-inner p { color: #a6aca5; font-size: 12px; line-height: 1.9; }
+    .formula { margin: 20px 0; padding: 19px; text-align: center; border: 1px solid var(--line); border-radius: 9px; background: rgba(0,0,0,.16); color: var(--accent); font: 400 20px/1.4 var(--mono); }
+    .formula sub { font-size: 10px; }
+    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+    .spec { padding: 12px; border-top: 1px solid var(--line); }
+    .spec b { display: block; color: var(--text); font: 500 10px/1.4 var(--mono); margin-bottom: 5px; }
+    .spec span { color: var(--dim); font-size: 10px; line-height: 1.6; }
+    .shortcuts { margin-top: 20px; color: var(--dim); font-size: 10px; line-height: 2; }
+    kbd { display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 2px; text-align: center; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); background: rgba(255,255,255,.03); font: 500 9px/18px var(--mono); }
+
+    @media (max-width: 1050px) {
+      .scene-heading h1 { font-size: 34px; }
+      .scene-heading { max-width: 270px; }
+      .system-status { display: none; }
+    }
+    @media (max-width: 760px) {
+      .app { min-height: 500px; }
+      .topbar { height: 60px; padding: 0 16px; }
+      .brand-cn { display: none; }
+      .brand-name { font-size: 13px; }
+      .brand-mark { width: 27px; height: 27px; }
+      .brand-mark::before { left: 9px; top: 9px; }
+      .mobile-panel-button { display: inline-flex; }
+      .stage { inset: 60px 0 0; }
+      .scene-heading { left: 20px; top: 22px; max-width: 260px; }
+      .scene-heading h1 { margin-top: 11px; font-size: 31px; }
+      .scene-heading p { max-width: 225px; font-size: 10px; }
+      .camera-readout { display: none; }
+      .scene-footer { left: 20px; bottom: 24px; }
+      .scene-footer .coordinate { display: none; }
+      .gesture-hint { bottom: 81px; font-size: 9px; }
+      .dock { bottom: 18px; }
+      .dock-button { padding: 0 10px; }
+      .dock-button span { display: none; }
+      .dock-button.primary span { display: inline; }
+      .console { top: auto; left: 10px; right: 10px; bottom: 72px; width: auto; max-height: min(650px, calc(100dvh - 92px)); border: 1px solid var(--line-strong); border-radius: 15px; padding: 21px; transform: translateY(calc(100% + 90px)); opacity: 0; transition: transform .3s ease, opacity .25s ease; box-shadow: 0 -20px 60px rgba(0,0,0,.4); }
+      .console.open { transform: translateY(0); opacity: 1; }
+      .toast { top: 72px; left: 50%; max-width: calc(100vw - 30px); overflow: hidden; text-overflow: ellipsis; }
+    }
+    @media (max-height: 760px) and (min-width: 761px) {
+      .console { padding-top: 17px; }
+      .console-head { margin-bottom: 12px; }
+      .section-label { margin-top: 14px; }
+      .preset { min-height: 59px; }
+      .preset-number { margin-bottom: 8px; }
+      .control-block { margin-top: 12px; }
+      .scene-heading h1 { font-size: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-copy">
+          <span class="brand-name">SINGULARITY</span>
+          <span class="brand-cn">奇点 · 引力实验室</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="system-status"><span class="live-dot"></span><span>SIMULATION LIVE</span></div>
+        <button class="icon-button mobile-panel-button" id="panelToggle" aria-label="打开控制台">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>控制台</span>
+        </button>
+        <button class="icon-button" id="aboutButton" aria-label="关于模拟原理">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <section class="stage" aria-label="交互式引力模拟画布">
+      <canvas id="universe"></canvas>
+      <div class="scene-heading">
+        <div class="eyebrow"><span id="experimentLabel">EXPERIMENT 001 · THREE BODY</span></div>
+        <h1 id="sceneTitle">秩序，<br><em>只差一次扰动。</em></h1>
+        <p id="sceneDescription">三颗质量相同的天体，沿同一条轨道追逐。<br>加入你的天体，看稳定如何变成混沌。</p>
+      </div>
+      <div class="camera-readout"><span id="cameraValue">CAMERA 1.00×</span><br><span>NEWTONIAN N-BODY</span></div>
+      <div class="scene-footer">
+        <div class="coordinate">FIELD 00 / CARTESIAN<br>G = <span id="fieldGravity">1.000</span> / SOFTENING 0.015</div>
+        <div class="time" id="simClock">T + 000.0</div>
+      </div>
+      <div class="gesture-hint" id="gestureHint">
+        <svg viewBox="0 0 24 24"><path d="M8 3v8M8 7l3-2M8 7L5 5M12 11v6M12 17l3 2M12 17l-3 2"/></svg>
+        <span>拖动空白处甩出天体 · 滚轮缩放 · 点击天体锁定</span>
+      </div>
+      <div class="dock" aria-label="模拟工具栏">
+        <button class="dock-button primary" id="playButton" aria-label="暂停模拟">
+          <svg viewBox="0 0 24 24"><path id="playPath" d="M8 5v14M16 5v14"/></svg><span id="playLabel">暂停</span>
+        </button>
+        <div class="dock-divider"></div>
+        <button class="dock-button" id="resetButton" aria-label="重置当前实验" title="重置 R">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6"/></svg><span>重置</span>
+        </button>
+        <button class="dock-button" id="fitButton" aria-label="复位视角" title="复位视角">
+          <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg><span>视角</span>
+        </button>
+        <button class="dock-button" id="exportButton" aria-label="导出星图" title="导出 PNG 星图">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 18v3h16v-3"/></svg><span>星图</span>
+        </button>
+      </div>
+    </section>
+
+    <aside class="console" id="console" aria-label="引力控制台">
+      <div class="console-head">
+        <div><div class="console-kicker">CONTROL ROOM</div><div class="console-title">引力控制台</div></div>
+        <span class="console-index">01—04</span>
+      </div>
+
+      <div class="section-label"><span>实验场景</span><span class="en">SCENARIOS</span></div>
+      <div class="preset-grid">
+        <button class="preset active" data-preset="figure"><span class="preset-number">01 / PERIODIC</span><span class="preset-name">三体回环</span></button>
+        <button class="preset" data-preset="binary"><span class="preset-number">02 / BINARY</span><span class="preset-name">双星潮汐</span></button>
+        <button class="preset" data-preset="flyby"><span class="preset-number">03 / FLYBY</span><span class="preset-name">近星飞掠</span></button>
+        <button class="preset" data-preset="galaxy"><span class="preset-number">04 / GALAXY</span><span class="preset-name">微型星系</span></button>
+      </div>
+
+      <div class="section-label"><span>物理参数</span><span class="en">PARAMETERS</span></div>
+      <div class="control-block">
+        <label class="control-label" for="massRange"><span>新天体质量</span><span class="control-value" id="massValue">0.60 M</span></label>
+        <input id="massRange" type="range" min="0.01" max="5" step="0.01" value="0.6">
+        <div class="range-scale"><span>0.01</span><span>5.00</span></div>
+      </div>
+      <div class="control-block">
+        <label class="control-label" for="gravityRange"><span>引力常数</span><span class="control-value" id="gravityValue">1.00 G</span></label>
+        <input id="gravityRange" type="range" min="0.2" max="2" step="0.05" value="1">
+        <div class="range-scale"><span>0.20</span><span>2.00</span></div>
+      </div>
+      <div class="control-block">
+        <div class="control-label"><span>时间倍率</span><span class="control-value">Δt</span></div>
+        <div class="speed-control">
+          <button class="speed-button" data-speed="0.5"><span>0.5×</span></button>
+          <button class="speed-button active" data-speed="1"><span>1×</span></button>
+          <button class="speed-button" data-speed="2"><span>2×</span></button>
+          <button class="speed-button" data-speed="4"><span>4×</span></button>
+        </div>
+      </div>
+
+      <div class="section-label"><span>视图与规则</span><span class="en">DISPLAY</span></div>
+      <div class="switch-list">
+        <div class="switch-row"><span>轨道残影</span><button class="switch" id="trailSwitch" role="switch" aria-checked="true" aria-label="轨道残影"></button></div>
+        <div class="switch-row"><span>碰撞融合</span><button class="switch" id="mergeSwitch" role="switch" aria-checked="true" aria-label="碰撞融合"></button></div>
+        <div class="switch-row"><span>空间网格</span><button class="switch" id="gridSwitch" role="switch" aria-checked="true" aria-label="空间网格"></button></div>
+      </div>
+
+      <div class="section-label"><span>系统遥测</span><span class="en">TELEMETRY</span></div>
+      <div class="telemetry">
+        <div class="metric-grid">
+          <div class="metric"><span class="metric-label">天体</span><span class="metric-value accent" id="bodyMetric">03</span></div>
+          <div class="metric"><span class="metric-label">系统能量</span><span class="metric-value" id="energyMetric">−2.50</span></div>
+          <div class="metric"><span class="metric-label">帧率</span><span class="metric-value" id="fpsMetric">60</span></div>
+        </div>
+        <div class="chart-head"><span>KINETIC ENERGY</span><span>LIVE ↗</span></div>
+        <canvas id="energyChart"></canvas>
+      </div>
+
+      <div class="section-label"><span>焦点天体</span><span class="en">OBJECT LOCK</span></div>
+      <div class="object-card" id="objectCard">
+        <span class="object-swatch" id="objectSwatch"></span>
+        <div class="object-copy"><span class="object-name" id="objectName">NO OBJECT LOCKED</span><span class="object-data" id="objectData">点击画布中的天体查看状态</span></div>
+      </div>
+      <p class="console-note">模型采用带软化项的牛顿 N 体引力与辛积分。数值经过视觉化缩放，不对应真实天文单位。</p>
+    </aside>
+
+    <div class="toast" id="toast" role="status">新天体已加入</div>
+  </main>
+
+  <dialog id="aboutDialog">
+    <div class="modal-inner">
+      <div class="modal-top"><span class="modal-kicker">BEHIND THE UNIVERSE</span><button class="icon-button" id="closeDialog" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <h2>没有预录动画。<br>只有此刻的引力。</h2>
+      <p>画布中的每一次转向，都来自天体之间实时计算的引力。默认场景使用等质量三体系统的周期解作为初始条件；当你加入一颗新天体，原有平衡会被真正打破。</p>
+      <div class="formula">F = G · m<sub>1</sub>m<sub>2</sub> / r<sup>2</sup></div>
+      <p>位置与速度通过 kick–drift–kick 辛积分推进。极近距离加入软化项以避免数值奇异；碰撞融合遵循质量与动量守恒。你可以改变引力常数、时间与质量，观察同一个宇宙如何走向不同结局。</p>
+      <div class="spec-grid">
+        <div class="spec"><b>REAL-TIME</b><span>逐帧求解，不预计算轨道</span></div>
+        <div class="spec"><b>INTERACTIVE</b><span>拖拽发射、点击锁定、滚轮缩放</span></div>
+        <div class="spec"><b>4 SCENARIOS</b><span>周期三体、双星、飞掠与星系</span></div>
+        <div class="spec"><b>EXPORTABLE</b><span>把当前宇宙保存为 PNG 星图</span></div>
+      </div>
+      <div class="shortcuts"><kbd>Space</kbd> 暂停 / 继续　<kbd>R</kbd> 重置　<kbd>T</kbd> 轨迹<br><kbd>1</kbd>—<kbd>4</kbd> 切换实验　<kbd>Shift</kbd> + 拖动平移视角</div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+      const canvas = $('#universe');
+      const ctx = canvas.getContext('2d');
+      const chart = $('#energyChart');
+      const chartCtx = chart.getContext('2d');
+      const TAU = Math.PI * 2;
+      const SOFTENING = 0.015;
+      const COLORS = ['#d4f97a', '#ffad76', '#80b9ff', '#ef82b7', '#aa96ff', '#f2e5c4'];
+      const state = {
+        bodies: [], running: true, speed: 1, G: 1, trails: true, merge: true, grid: true,
+        zoom: 1, camera: { x: 0, y: 0 }, mass: .6, preset: 'figure', elapsed: 0,
+        selected: null, width: 0, height: 0, dpr: 1, baseScale: 200, fps: 60,
+        frame: 0, stars: [], particles: [], kineticHistory: [], launch: null, pan: null,
+        lastTime: performance.now(), lastTelemetry: 0, lastChart: 0, colorIndex: 0,
+        random: Math.random, interacted: false
+      };
+
+      const presetCopy = {
+        figure: {
+          label: 'EXPERIMENT 001 · THREE BODY',
+          title: '秩序，<br><em>只差一次扰动。</em>',
+          description: '三颗质量相同的天体，沿同一条轨道追逐。<br>加入你的天体，看稳定如何变成混沌。'
+        },
+        binary: {
+          label: 'EXPERIMENT 002 · BINARY TIDE',
+          title: '彼此牵引，<br><em>也彼此成就。</em>',
+          description: '双星围绕共同质心旋转，外层碎屑被反复拉扯。<br>试着提高质量，制造一次潮汐事件。'
+        },
+        flyby: {
+          label: 'EXPERIMENT 003 · STELLAR FLYBY',
+          title: '靠近一瞬，<br><em>改变一生。</em>',
+          description: '探测器从恒星旁掠过，用引力交换速度。<br>拖拽方向与距离，将决定它的最终归宿。'
+        },
+        galaxy: {
+          label: 'EXPERIMENT 004 · POCKET GALAXY',
+          title: '从一粒尘埃，<br><em>长出一条银河。</em>',
+          description: '数十个天体围绕质量中心形成旋涡。<br>投入一颗大质量天体，重新书写星系结构。'
+        }
+      };
+
+      function mulberry32(seed) {
+        return function() {
+          let t = seed += 0x6D2B79F5;
+          t = Math.imul(t ^ t >>> 15, t | 1);
+          t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function body(x, y, vx, vy, mass, color, name, radius, collisionRadius) {
+        const visualRadius = radius || Math.max(.025, .058 * Math.cbrt(mass));
+        return {
+          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+          x, y, vx, vy, mass, color, name: name || `OBJECT ${String(state.colorIndex + 1).padStart(2, '0')}`,
+          radius: visualRadius, collisionRadius: collisionRadius || visualRadius, trail: []
+        };
+      }
+
+      function setPreset(key, notify = false) {
+        state.preset = key;
+        state.elapsed = 0;
+        state.zoom = 1;
+        state.camera = { x: 0, y: 0 };
+        state.selected = null;
+        state.launch = null;
+        state.particles = [];
+        state.kineticHistory = [];
+        state.random = mulberry32({ figure: 17, binary: 29, flyby: 43, galaxy: 71 }[key]);
+        const bodies = [];
+
+        if (key === 'figure') {
+          const v1 = { x: .466203685, y: .43236573 };
+          bodies.push(body(-.97000436, .24308753, v1.x, v1.y, 1, COLORS[0], 'ASTER / 01', .072));
+          bodies.push(body(.97000436, -.24308753, v1.x, v1.y, 1, COLORS[1], 'BOREAS / 02', .072));
+          bodies.push(body(0, 0, -2 * v1.x, -2 * v1.y, 1, COLORS[2], 'CYGNUS / 03', .072));
+        }
+
+        if (key === 'binary') {
+          const m1 = 4, m2 = 2.5, separation = 1.9, total = m1 + m2;
+          const omega = Math.sqrt(total / Math.pow(separation, 3));
+          const x1 = -separation * m2 / total, x2 = separation * m1 / total;
+          bodies.push(body(x1, 0, 0, omega * x1, m1, COLORS[1], 'HELIO / A', .13));
+          bodies.push(body(x2, 0, 0, omega * x2, m2, COLORS[2], 'SELENE / B', .105));
+          for (let i = 0; i < 7; i++) {
+            const angle = i / 7 * TAU + .18;
+            const r = 2.8 + state.random() * .65;
+            const speed = Math.sqrt(total / r) * (.96 + state.random() * .07);
+            bodies.push(body(Math.cos(angle) * r, Math.sin(angle) * r, -Math.sin(angle) * speed, Math.cos(angle) * speed,
+              .012 + state.random() * .012, i % 2 ? '#a9b8ad' : '#d4f97a', `DEBRIS / ${i + 1}`, .018));
+          }
+        }
+
+        if (key === 'flyby') {
+          bodies.push(body(0, 0, 0, 0, 22, COLORS[1], 'KEPLER / STAR', .19));
+          const probes = [
+            { x: -3.25, y: -.68, vx: 3.5, vy: .12, c: COLORS[0] },
+            { x: -2.7, y: 1.45, vx: 2.2, vy: -.08, c: COLORS[2] },
+            { x: .8, y: -3.2, vx: 1.1, vy: 2.6, c: COLORS[3] }
+          ];
+          probes.forEach((p, i) => bodies.push(body(p.x, p.y, p.vx, p.vy, .008, p.c, `PROBE / 0${i + 1}`, .022)));
+        }
+
+        if (key === 'galaxy') {
+          bodies.push(body(0, 0, 0, 0, 120, '#f4e4b2', 'GALACTIC CORE', .19, .085));
+          for (let i = 0; i < 64; i++) {
+            const arm = i % 2;
+            const r = .68 + Math.pow(state.random(), .7) * 2.75;
+            const angle = state.random() * TAU + arm * Math.PI + r * .5;
+            const speed = Math.sqrt(120 / r) * (.93 + state.random() * .12);
+            const color = i % 7 === 0 ? COLORS[1] : i % 5 === 0 ? COLORS[2] : '#b8c6b7';
+            const visualRadius = .011 + state.random() * .012;
+            bodies.push(body(Math.cos(angle) * r, Math.sin(angle) * r * .78,
+              -Math.sin(angle) * speed, Math.cos(angle) * speed * .78,
+              .003 + state.random() * .009, color, `STAR / ${String(i + 1).padStart(2, '0')}`, visualRadius, .0025));
+          }
+        }
+
+        state.bodies = bodies;
+        state.colorIndex = 0;
+        const copy = presetCopy[key];
+        $('#experimentLabel').textContent = copy.label;
+        $('#sceneTitle').innerHTML = copy.title;
+        $('#sceneDescription').innerHTML = copy.description;
+        $$('.preset').forEach(button => button.classList.toggle('active', button.dataset.preset === key));
+        updateTelemetry();
+        if (notify) showToast(`实验 ${Object.keys(presetCopy).indexOf(key) + 1} · ${$(`.preset[data-preset="${key}"] .preset-name`).textContent}`);
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        state.width = rect.width;
+        state.height = rect.height;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(rect.width * state.dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * state.dpr));
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        state.baseScale = Math.min(rect.width, rect.height) * .29;
+        createStars();
+        resizeChart();
+      }
+
+      function createStars() {
+        const random = mulberry32(2026);
+        const count = Math.round(state.width * state.height / 7000);
+        state.stars = Array.from({ length: Math.min(190, Math.max(65, count)) }, () => ({
+          x: random() * state.width, y: random() * state.height,
+          radius: .25 + random() * .85, alpha: .1 + random() * .42, phase: random() * TAU
+        }));
+      }
+
+      function resizeChart() {
+        const rect = chart.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        chart.width = Math.max(1, Math.round(rect.width * dpr));
+        chart.height = Math.max(1, Math.round(rect.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function scale() { return state.baseScale * state.zoom; }
+      function toScreen(x, y) {
+        return { x: state.width / 2 + (x - state.camera.x) * scale(), y: state.height / 2 + (y - state.camera.y) * scale() };
+      }
+      function toWorld(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left - state.width / 2) / scale() + state.camera.x,
+          y: (clientY - rect.top - state.height / 2) / scale() + state.camera.y
+        };
+      }
+
+      function accelerationSet(items) {
+        const accelerations = items.map(() => ({ x: 0, y: 0 }));
+        const soft2 = SOFTENING * SOFTENING;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const r2 = dx * dx + dy * dy + soft2;
+            const invR3 = 1 / (r2 * Math.sqrt(r2));
+            const forceA = state.G * b.mass * invR3;
+            const forceB = state.G * a.mass * invR3;
+            accelerations[i].x += dx * forceA;
+            accelerations[i].y += dy * forceA;
+            accelerations[j].x -= dx * forceB;
+            accelerations[j].y -= dy * forceB;
+          }
+        }
+        return accelerations;
+      }
+
+      function integrate(dt) {
+        const items = state.bodies;
+        let acc = accelerationSet(items);
+        for (let i = 0; i < items.length; i++) {
+          const b = items[i];
+          b.vx += acc[i].x * dt * .5;
+          b.vy += acc[i].y * dt * .5;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+        }
+        acc = accelerationSet(items);
+        for (let i = 0; i < items.length; i++) {
+          items[i].vx += acc[i].x * dt * .5;
+          items[i].vy += acc[i].y * dt * .5;
+        }
+        state.elapsed += dt;
+        if (state.merge) mergeCollisions();
+      }
+
+      function mergeCollisions() {
+        const items = state.bodies;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const threshold = (a.collisionRadius + b.collisionRadius) * .62;
+            if (dx * dx + dy * dy < threshold * threshold) {
+              const total = a.mass + b.mass;
+              const heavy = a.mass >= b.mass ? a : b;
+              const merged = body(
+                (a.x * a.mass + b.x * b.mass) / total,
+                (a.y * a.mass + b.y * b.mass) / total,
+                (a.vx * a.mass + b.vx * b.mass) / total,
+                (a.vy * a.mass + b.vy * b.mass) / total,
+                total, heavy.color, heavy.name, Math.max(.018, .058 * Math.cbrt(total))
+              );
+              merged.trail = heavy.trail.slice(-90);
+              const wasSelected = state.selected === a.id || state.selected === b.id;
+              state.particles.push({ x: merged.x, y: merged.y, life: 1, color: heavy.color });
+              items.splice(j, 1);
+              items.splice(i, 1, merged);
+              if (wasSelected) state.selected = merged.id;
+              return;
+            }
+          }
+        }
+      }
+
+      function recordTrails() {
+        const limit = state.bodies.length > 24 ? 115 : 380;
+        for (const b of state.bodies) {
+          const last = b.trail[b.trail.length - 1];
+          if (!last || Math.hypot(b.x - last.x, b.y - last.y) > .002) b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > limit) b.trail.splice(0, b.trail.length - limit);
+        }
+      }
+
+      function drawBackground(time) {
+        const w = state.width, h = state.height;
+        ctx.fillStyle = '#080a0b';
+        ctx.fillRect(0, 0, w, h);
+        let glow = ctx.createRadialGradient(w * .61, h * .52, 0, w * .61, h * .52, Math.max(w, h) * .66);
+        glow.addColorStop(0, state.preset === 'flyby' ? 'rgba(65,41,27,.20)' : 'rgba(29,46,40,.18)');
+        glow.addColorStop(.55, 'rgba(11,16,15,.08)');
+        glow.addColorStop(1, 'rgba(8,10,11,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+        for (const star of state.stars) {
+          const alpha = star.alpha * (.82 + .18 * Math.sin(time * .0006 + star.phase));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#dce6db';
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.radius, 0, TAU);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawGrid() {
+        if (!state.grid) return;
+        const center = toScreen(0, 0);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(205,220,204,.055)';
+        ctx.lineWidth = .6;
+        ctx.setLineDash([2, 7]);
+        for (let r = 1; r <= 5; r++) {
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, r * scale(), 0, TAU);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(0, center.y); ctx.lineTo(state.width, center.y);
+        ctx.moveTo(center.x, 0); ctx.lineTo(center.x, state.height);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTrail(b) {
+        if (!state.trails || b.trail.length < 2) return;
+        const points = b.trail;
+        ctx.save();
+        ctx.strokeStyle = b.color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (state.bodies.length > 24) {
+          ctx.globalAlpha = .2;
+          ctx.lineWidth = .65;
+          ctx.beginPath();
+          points.forEach((p, i) => {
+            const s = toScreen(p.x, p.y);
+            if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+          });
+          ctx.stroke();
+        } else {
+          const stride = Math.max(1, Math.floor(points.length / 150));
+          for (let i = stride; i < points.length; i += stride) {
+            const a = toScreen(points[i - stride].x, points[i - stride].y);
+            const c = toScreen(points[i].x, points[i].y);
+            ctx.globalAlpha = Math.pow(i / points.length, 2) * .42;
+            ctx.lineWidth = .45 + i / points.length * .85;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawBody(b) {
+        const p = toScreen(b.x, b.y);
+        const r = Math.max(2.1, b.radius * scale());
+        if (p.x < -r * 8 || p.x > state.width + r * 8 || p.y < -r * 8 || p.y > state.height + r * 8) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 4.2);
+        halo.addColorStop(0, b.color);
+        halo.addColorStop(.12, b.color + 'b8');
+        halo.addColorStop(.35, b.color + '30');
+        halo.addColorStop(1, b.color + '00');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r * 4.2, 0, TAU); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        const core = ctx.createRadialGradient(p.x - r * .28, p.y - r * .3, 0, p.x, p.y, r);
+        core.addColorStop(0, '#ffffff');
+        core.addColorStop(.22, b.color);
+        core.addColorStop(1, b.color + '66');
+        ctx.fillStyle = core;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+        if (state.selected === b.id) {
+          ctx.strokeStyle = b.color;
+          ctx.globalAlpha = .65;
+          ctx.lineWidth = .8;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.arc(p.x, p.y, r + 10, 0, TAU); ctx.stroke();
+          ctx.setLineDash([]);
+          const tip = toScreen(b.x + b.vx * .12, b.y + b.vy * .12);
+          ctx.globalAlpha = .4;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawParticles(dt) {
+        ctx.save();
+        for (const p of state.particles) {
+          const s = toScreen(p.x, p.y);
+          ctx.globalAlpha = Math.max(0, p.life) * .6;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(s.x, s.y, (1 - p.life) * 48 + 5, 0, TAU); ctx.stroke();
+          p.life -= dt * 1.8;
+        }
+        ctx.restore();
+        state.particles = state.particles.filter(p => p.life > 0);
+      }
+
+      function predict() {
+        const launch = state.launch;
+        if (!launch || !launch.current) return [];
+        const clones = state.bodies.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, mass: b.mass }));
+        clones.push({ x: launch.origin.x, y: launch.origin.y,
+          vx: (launch.origin.x - launch.current.x) * 1.35,
+          vy: (launch.origin.y - launch.current.y) * 1.35, mass: state.mass });
+        const points = [];
+        const steps = state.bodies.length > 30 ? 100 : 190;
+        const dt = .012;
+        for (let step = 0; step < steps; step++) {
+          const acc = accelerationSet(clones);
+          for (let i = 0; i < clones.length; i++) {
+            const b = clones[i];
+            b.vx += acc[i].x * dt;
+            b.vy += acc[i].y * dt;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+          }
+          if (step % 3 === 0) points.push({ x: clones[clones.length - 1].x, y: clones[clones.length - 1].y });
+        }
+        return points;
+      }
+
+      function drawLaunch() {
+        const l = state.launch;
+        if (!l || !l.current) return;
+        const origin = toScreen(l.origin.x, l.origin.y);
+        const current = toScreen(l.current.x, l.current.y);
+        const predicted = predict();
+        ctx.save();
+        ctx.strokeStyle = '#d4f97a';
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = .5;
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        predicted.forEach((point, i) => {
+          const p = toScreen(point.x, point.y);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+        ctx.globalAlpha = .85;
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(current.x, current.y); ctx.stroke();
+        ctx.setLineDash([]);
+        const radius = Math.max(3, .058 * Math.cbrt(state.mass) * scale());
+        ctx.fillStyle = '#d4f97a';
+        ctx.globalAlpha = .8;
+        ctx.beginPath(); ctx.arc(origin.x, origin.y, radius, 0, TAU); ctx.fill();
+        ctx.globalAlpha = .45;
+        ctx.beginPath(); ctx.arc(origin.x, origin.y, radius + 8, 0, TAU); ctx.stroke();
+        const speed = Math.hypot(l.origin.x - l.current.x, l.origin.y - l.current.y) * 1.35;
+        ctx.globalAlpha = .85;
+        ctx.fillStyle = '#d4f97a';
+        ctx.font = '10px "Space Grotesk", monospace';
+        ctx.fillText(`v = ${speed.toFixed(2)}`, origin.x + 15, origin.y - 15);
+        ctx.restore();
+      }
+
+      function render(time, dt) {
+        drawBackground(time);
+        drawGrid();
+        state.bodies.forEach(drawTrail);
+        state.bodies.forEach(drawBody);
+        drawParticles(dt);
+        drawLaunch();
+        const vignette = ctx.createRadialGradient(state.width / 2, state.height / 2, Math.min(state.width, state.height) * .25,
+          state.width / 2, state.height / 2, Math.max(state.width, state.height) * .72);
+        vignette.addColorStop(0, 'rgba(0,0,0,0)');
+        vignette.addColorStop(1, 'rgba(0,0,0,.32)');
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, state.width, state.height);
+      }
+
+      function energies() {
+        let kinetic = 0, potential = 0;
+        const items = state.bodies;
+        for (let i = 0; i < items.length; i++) {
+          const b = items[i];
+          kinetic += .5 * b.mass * (b.vx * b.vx + b.vy * b.vy);
+          for (let j = i + 1; j < items.length; j++) {
+            const other = items[j];
+            const r = Math.sqrt((b.x - other.x) ** 2 + (b.y - other.y) ** 2 + SOFTENING ** 2);
+            potential -= state.G * b.mass * other.mass / r;
+          }
+        }
+        return { kinetic, total: kinetic + potential };
+      }
+
+      function formatEnergy(value) {
+        const abs = Math.abs(value);
+        if (abs >= 1000) return value.toExponential(1).replace('+', '');
+        if (abs >= 100) return value.toFixed(0);
+        return value.toFixed(2).replace('-', '−');
+      }
+
+      function updateTelemetry() {
+        const e = energies();
+        $('#bodyMetric').textContent = String(state.bodies.length).padStart(2, '0');
+        $('#energyMetric').textContent = formatEnergy(e.total);
+        $('#fpsMetric').textContent = String(Math.round(state.fps));
+        $('#simClock').textContent = `T + ${state.elapsed.toFixed(1).padStart(5, '0')}`;
+        $('#cameraValue').textContent = `CAMERA ${state.zoom.toFixed(2)}×`;
+        $('#fieldGravity').textContent = state.G.toFixed(3);
+        const selected = state.bodies.find(b => b.id === state.selected);
+        if (selected) {
+          $('#objectName').textContent = selected.name;
+          $('#objectData').textContent = `M ${selected.mass.toFixed(3)}  /  V ${Math.hypot(selected.vx, selected.vy).toFixed(3)}`;
+          $('#objectSwatch').style.setProperty('--object-color', selected.color);
+        } else {
+          $('#objectName').textContent = 'NO OBJECT LOCKED';
+          $('#objectData').textContent = '点击画布中的天体查看状态';
+          $('#objectSwatch').style.setProperty('--object-color', '#59605a');
+        }
+      }
+
+      function updateChart() {
+        const e = energies();
+        state.kineticHistory.push(e.kinetic);
+        if (state.kineticHistory.length > 80) state.kineticHistory.shift();
+        const rect = chart.getBoundingClientRect();
+        const w = rect.width, h = rect.height;
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.strokeStyle = 'rgba(255,255,255,.05)';
+        chartCtx.lineWidth = .7;
+        for (let y = 8; y < h; y += 15) {
+          chartCtx.beginPath(); chartCtx.moveTo(0, y); chartCtx.lineTo(w, y); chartCtx.stroke();
+        }
+        const values = state.kineticHistory;
+        if (values.length < 2) return;
+        let min = Math.min(...values), max = Math.max(...values);
+        const padding = Math.max(.001, (max - min) * .18);
+        min -= padding; max += padding;
+        const points = values.map((v, i) => ({ x: i / 79 * w, y: h - 3 - (v - min) / (max - min) * (h - 8) }));
+        const fill = chartCtx.createLinearGradient(0, 0, 0, h);
+        fill.addColorStop(0, 'rgba(212,249,122,.18)');
+        fill.addColorStop(1, 'rgba(212,249,122,0)');
+        chartCtx.beginPath();
+        chartCtx.moveTo(points[0].x, h);
+        points.forEach(p => chartCtx.lineTo(p.x, p.y));
+        chartCtx.lineTo(points[points.length - 1].x, h);
+        chartCtx.closePath();
+        chartCtx.fillStyle = fill;
+        chartCtx.fill();
+        chartCtx.beginPath();
+        points.forEach((p, i) => i ? chartCtx.lineTo(p.x, p.y) : chartCtx.moveTo(p.x, p.y));
+        chartCtx.strokeStyle = '#d4f97a';
+        chartCtx.globalAlpha = .75;
+        chartCtx.lineWidth = 1.1;
+        chartCtx.stroke();
+        chartCtx.globalAlpha = 1;
+        const last = points[points.length - 1];
+        chartCtx.fillStyle = '#d4f97a';
+        chartCtx.beginPath(); chartCtx.arc(last.x - 1, last.y, 2, 0, TAU); chartCtx.fill();
+      }
+
+      let toastTimer;
+      function showToast(message) {
+        const toast = $('#toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      function togglePlay() {
+        state.running = !state.running;
+        $('#playPath').setAttribute('d', state.running ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z');
+        $('#playLabel').textContent = state.running ? '暂停' : '继续';
+        $('#playButton').setAttribute('aria-label', state.running ? '暂停模拟' : '继续模拟');
+        $('.system-status span:last-child').textContent = state.running ? 'SIMULATION LIVE' : 'SIMULATION PAUSED';
+      }
+
+      function resetView(notify = true) {
+        state.zoom = 1;
+        state.camera = { x: 0, y: 0 };
+        if (notify) showToast('视角已复位');
+      }
+
+      function updateRange(input) {
+        const percent = (input.value - input.min) / (input.max - input.min) * 100;
+        input.style.setProperty('--fill', `${percent}%`);
+      }
+
+      function launchBody() {
+        const l = state.launch;
+        if (!l || !l.current) return;
+        const dx = l.origin.x - l.current.x, dy = l.origin.y - l.current.y;
+        if (Math.hypot(dx, dy) > .035) {
+          const color = COLORS[state.colorIndex++ % COLORS.length];
+          const created = body(l.origin.x, l.origin.y, dx * 1.35, dy * 1.35, state.mass, color, `CUSTOM / ${String(state.colorIndex).padStart(2, '0')}`);
+          state.bodies.push(created);
+          state.selected = created.id;
+          state.interacted = true;
+          $('#gestureHint').style.opacity = '.25';
+          showToast(`新天体已加入 · M ${state.mass.toFixed(2)} / V ${(Math.hypot(dx, dy) * 1.35).toFixed(2)}`);
+        }
+        state.launch = null;
+        canvas.classList.remove('launching');
+      }
+
+      canvas.addEventListener('pointerdown', event => {
+        if (event.button !== 0 && event.button !== 1) return;
+        canvas.setPointerCapture(event.pointerId);
+        const point = toWorld(event.clientX, event.clientY);
+        if (event.shiftKey || event.button === 1) {
+          state.pan = { x: event.clientX, y: event.clientY, camera: { ...state.camera } };
+          canvas.classList.add('launching');
+          return;
+        }
+        let hit = null, best = Infinity;
+        for (const b of state.bodies) {
+          const screen = toScreen(b.x, b.y);
+          const rect = canvas.getBoundingClientRect();
+          const distance = Math.hypot(event.clientX - rect.left - screen.x, event.clientY - rect.top - screen.y);
+          if (distance < Math.max(13, b.radius * scale() + 6) && distance < best) { hit = b; best = distance; }
+        }
+        if (hit) {
+          state.selected = state.selected === hit.id ? null : hit.id;
+          updateTelemetry();
+        } else {
+          state.selected = null;
+          state.launch = { origin: point, current: point };
+          canvas.classList.add('launching');
+        }
+      });
+
+      canvas.addEventListener('pointermove', event => {
+        if (state.pan) {
+          state.camera.x = state.pan.camera.x - (event.clientX - state.pan.x) / scale();
+          state.camera.y = state.pan.camera.y - (event.clientY - state.pan.y) / scale();
+          return;
+        }
+        if (state.launch) state.launch.current = toWorld(event.clientX, event.clientY);
+      });
+
+      function endPointer(event) {
+        if (state.pan) {
+          state.pan = null;
+          canvas.classList.remove('launching');
+        } else if (state.launch) {
+          state.launch.current = toWorld(event.clientX, event.clientY);
+          launchBody();
+        }
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', () => { state.launch = null; state.pan = null; canvas.classList.remove('launching'); });
+      canvas.addEventListener('wheel', event => {
+        event.preventDefault();
+        state.zoom = Math.max(.4, Math.min(3.2, state.zoom * Math.exp(-event.deltaY * .001)));
+      }, { passive: false });
+
+      $$('.preset').forEach(button => button.addEventListener('click', () => setPreset(button.dataset.preset, true)));
+      $$('.speed-button').forEach(button => button.addEventListener('click', () => {
+        state.speed = Number(button.dataset.speed);
+        $$('.speed-button').forEach(b => b.classList.toggle('active', b === button));
+      }));
+      $('#massRange').addEventListener('input', event => {
+        state.mass = Number(event.target.value);
+        $('#massValue').textContent = `${state.mass.toFixed(2)} M`;
+        updateRange(event.target);
+      });
+      $('#gravityRange').addEventListener('input', event => {
+        state.G = Number(event.target.value);
+        $('#gravityValue').textContent = `${state.G.toFixed(2)} G`;
+        updateRange(event.target);
+      });
+      [['#trailSwitch', 'trails'], ['#mergeSwitch', 'merge'], ['#gridSwitch', 'grid']].forEach(([selector, key]) => {
+        $(selector).addEventListener('click', event => {
+          state[key] = !state[key];
+          event.currentTarget.setAttribute('aria-checked', String(state[key]));
+          if (key === 'trails' && !state.trails) state.bodies.forEach(b => b.trail = []);
+        });
+      });
+      $('#playButton').addEventListener('click', togglePlay);
+      $('#resetButton').addEventListener('click', () => { setPreset(state.preset); showToast('实验已回到初始状态'); });
+      $('#fitButton').addEventListener('click', () => resetView());
+      $('#exportButton').addEventListener('click', () => {
+        render(performance.now(), 0);
+        canvas.toBlob(blob => {
+          if (!blob) { showToast('导出失败，请重试'); return; }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `奇点星图-${state.preset}-${new Date().toISOString().slice(0, 10)}.png`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('当前星图已导出为 PNG');
+        }, 'image/png');
+      });
+
+      const dialog = $('#aboutDialog');
+      $('#aboutButton').addEventListener('click', () => dialog.showModal());
+      $('#closeDialog').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      $('#panelToggle').addEventListener('click', () => {
+        const open = $('#console').classList.toggle('open');
+        $('#panelToggle').setAttribute('aria-label', open ? '关闭控制台' : '打开控制台');
+        setTimeout(resizeChart, 320);
+      });
+
+      window.addEventListener('keydown', event => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) || dialog.open) return;
+        if (event.code === 'Space') { event.preventDefault(); togglePlay(); }
+        if (event.code === 'KeyR') setPreset(state.preset, true);
+        if (event.code === 'KeyT') $('#trailSwitch').click();
+        if (event.code === 'Escape') $('#console').classList.remove('open');
+        const keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
+        if (keys.includes(event.code)) setPreset(['figure', 'binary', 'flyby', 'galaxy'][keys.indexOf(event.code)], true);
+        if (event.code === 'Equal') state.zoom = Math.min(3.2, state.zoom * 1.15);
+        if (event.code === 'Minus') state.zoom = Math.max(.4, state.zoom / 1.15);
+      });
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => { state.lastTime = performance.now(); });
+
+      function loop(now) {
+        const rawDelta = Math.min(.05, Math.max(0, (now - state.lastTime) / 1000));
+        state.lastTime = now;
+        if (rawDelta > 0) state.fps = state.fps * .92 + (1 / rawDelta) * .08;
+        if (state.running && rawDelta > 0) {
+          const totalDt = rawDelta * .45 * state.speed;
+          const steps = state.bodies.length > 35 ? 6 : 4;
+          for (let i = 0; i < steps; i++) integrate(totalDt / steps);
+          if (state.frame % 2 === 0) recordTrails();
+        }
+        if (now - state.lastTelemetry > 140) {
+          updateTelemetry();
+          state.lastTelemetry = now;
+        }
+        if (now - state.lastChart > 220) {
+          updateChart();
+          state.lastChart = now;
+        }
+        render(now, rawDelta);
+        state.frame++;
+        requestAnimationFrame(loop);
+      }
+
+      $$('input[type="range"]').forEach(updateRange);
+      setPreset('figure');
+      resize();
+      updateTelemetry();
+      requestAnimationFrame(loop);
+      setTimeout(() => { if (!state.interacted) showToast('试试在空白处拖动，甩出一颗新天体'); }, 1300);
+    })();
+  </script>
+</body>
+</html>
